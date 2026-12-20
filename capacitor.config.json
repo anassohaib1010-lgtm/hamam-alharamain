@@ -1,0 +1,29 @@
+{
+  "appId": "iq.hamamalharamain.app",
+  "appName": "حمام الحرمين",
+  "webDir": "dist",
+  "backgroundColor": "#04120e",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#04120e"
+  },
+  "ios": {
+    "backgroundColor": "#04120e",
+    "contentInset": "automatic"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1800,
+      "backgroundColor": "#04120e",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#042a1d"
+    }
+  }
+}

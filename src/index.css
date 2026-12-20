@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", system-ui, -apple-system, sans-serif;
+  --font-quran: "Amiri Quran", "Amiri", Georgia, serif;
+  --font-serif-ar: "Amiri", Georgia, serif;
+
+  --color-emerald-deep: #062119;
+  --color-emerald-base: #092b21;
+  --color-emerald-card: #0d362a;
+  --color-emerald-elevated: #124335;
+  --color-gold-light: #e5cb89;
+  --color-gold-primary: #cfb066;
+  --color-gold-muted: #9e8143;
+  --color-ivory: #f7f3e8;
+  --color-mist: #b9c5bd;
+  --color-whatsapp: #22b859;
+  --color-whatsapp-dark: #199446;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #04120e;
+    color: #f7f3e8;
+    overscroll-behavior: none;
+  }
+}
+
+/* Custom subtle scrollbars inside the mobile viewport */
+.phone-scroll::-webkit-scrollbar {
+  width: 3px;
+}
+
+.phone-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.phone-scroll::-webkit-scrollbar-thumb {
+  background: rgba(207, 176, 102, 0.28);
+  border-radius: 9999px;
+}
+
+.phone-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(207, 176, 102, 0.5);
+}
+
+.phone-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(207, 176, 102, 0.28) transparent;
+}
+
+/* Subtle Islamic ambient background inside phone */
+.haram-bg {
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 0%, rgba(20, 82, 62, 0.52) 0%, rgba(6, 33, 25, 0) 70%),
+    radial-gradient(ellipse 80% 40% at 50% 100%, rgba(20, 74, 56, 0.35) 0%, rgba(5, 25, 19, 0) 65%),
+    linear-gradient(180deg, #062119 0%, #051c15 50%, #041711 100%);
+}
+
+/* Desktop studio backdrop behind centered phone frame */
+.desktop-canvas {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(22, 86, 65, 0.34) 0%, rgba(4, 18, 14, 0.95) 60%),
+    linear-gradient(160deg, #04120e 0%, #030e0b 50%, #051913 100%);
+}
+
+/* Ornate gold gradient bar for active prayer row and CTA buttons */
+.gold-bar-gradient {
+  background: linear-gradient(90deg, #9d7d39 0%, #cfb066 48%, #a7843d 100%);
+}
+
+.gold-btn-gradient {
+  background: linear-gradient(135deg, #d7b971 0%, #b9964a 100%);
+}
+
+.gold-btn-gradient:hover {
+  background: linear-gradient(135deg, #e2c782 0%, #c6a354 100%);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInSoft {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-soft {
+  animation: fadeInSoft 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

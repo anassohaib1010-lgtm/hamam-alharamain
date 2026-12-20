@@ -1,0 +1,205 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net — default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helper primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 80 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email == 'anassohaib1010@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // Validation Blueprint: AppConfig
+    function isValidAppConfig(data) {
+      return data.keys().hasAll([
+          'officeName', 'officeSubtitle', 'whatsappNumber',
+          'announcement', 'announcementActive', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'officeName', 'officeSubtitle', 'whatsappNumber',
+          'announcement', 'announcementActive', 'updatedAt'
+        ])
+        && data.officeName is string && data.officeName.size() >= 1 && data.officeName.size() <= 80
+        && data.officeSubtitle is string && data.officeSubtitle.size() >= 1 && data.officeSubtitle.size() <= 120
+        && data.whatsappNumber is string && data.whatsappNumber.size() >= 8 && data.whatsappNumber.size() <= 20
+        && data.whatsappNumber.matches('^[0-9+]+$')
+        && data.announcement is string && data.announcement.size() <= 300
+        && data.announcementActive is bool
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: TripPackage
+    function isValidTrip(data, expectedId) {
+      return data.keys().hasAll([
+          'id', 'title', 'shortTitle', 'hijriDate', 'priceIqd', 'image',
+          'accommodation', 'meals', 'duration', 'route', 'departureCity',
+          'seatsLeft', 'includes', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'shortTitle', 'hijriDate', 'priceIqd', 'image',
+          'accommodation', 'meals', 'duration', 'route', 'departureCity',
+          'seatsLeft', 'includes', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == expectedId && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.shortTitle is string && data.shortTitle.size() >= 1 && data.shortTitle.size() <= 60
+        && data.hijriDate is string && data.hijriDate.size() >= 1 && data.hijriDate.size() <= 60
+        && data.priceIqd is number && data.priceIqd > 0 && data.priceIqd <= 100000000
+        && data.image is string && data.image.size() >= 1 && data.image.size() <= 500
+        && data.accommodation is string && data.accommodation.size() >= 1 && data.accommodation.size() <= 160
+        && data.meals is string && data.meals.size() >= 1 && data.meals.size() <= 160
+        && data.duration is string && data.duration.size() >= 1 && data.duration.size() <= 60
+        && data.route is string && data.route.size() >= 1 && data.route.size() <= 240
+        && data.departureCity is string && data.departureCity.size() >= 1 && data.departureCity.size() <= 80
+        && data.seatsLeft is number && data.seatsLeft >= 0 && data.seatsLeft <= 500
+        && data.includes is list && data.includes.size() <= 20
+        && (data.includes.size() == 0 || (data.includes[0] is string && data.includes[0].size() <= 200))
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: StoreProduct
+    function isValidProduct(data, expectedId) {
+      return data.keys().hasAll([
+          'id', 'name', 'subtitle', 'description', 'priceIqd', 'category',
+          'image', 'backdropImage', 'illustrationType', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'subtitle', 'description', 'priceIqd', 'category',
+          'image', 'backdropImage', 'illustrationType', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == expectedId && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.subtitle is string && data.subtitle.size() <= 120
+        && data.description is string && data.description.size() <= 500
+        && data.priceIqd is number && data.priceIqd > 0 && data.priceIqd <= 50000000
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.image is string && data.image.size() <= 500
+        && data.backdropImage is string && data.backdropImage.size() <= 500
+        && data.illustrationType is string && data.illustrationType in ['', 'dates', 'ihram', 'bag']
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: AdminUser
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    // 1. Public App Configuration (/appConfig/main)
+    match /appConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'main';
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(configId) && configId == 'main'
+        && isValidAppConfig(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(configId) && configId == 'main'
+        && isValidAppConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'officeName', 'officeSubtitle', 'whatsappNumber',
+          'announcement', 'announcementActive', 'updatedAt'
+        ])
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // 2. Public Umrah & Hajj Trips Catalog (/trips/{tripId})
+    match /trips/{tripId} {
+      allow get: if isValidId(tripId);
+      allow list: if true;
+      allow create: if isVerifiedUser()
+        && isValidId(tripId)
+        && isValidTrip(incoming(), tripId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(tripId)
+        && isValidTrip(incoming(), tripId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'shortTitle', 'hijriDate', 'priceIqd', 'image',
+          'accommodation', 'meals', 'duration', 'route', 'departureCity',
+          'seatsLeft', 'includes', 'sortOrder', 'updatedAt'
+        ])
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(tripId) && isAdmin();
+    }
+
+    // 3. Public Store Products Catalog (/products/{productId})
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isVerifiedUser()
+        && isValidId(productId)
+        && isValidProduct(incoming(), productId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(productId)
+        && isValidProduct(incoming(), productId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'subtitle', 'description', 'priceIqd', 'category',
+          'image', 'backdropImage', 'illustrationType', 'sortOrder', 'updatedAt'
+        ])
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(productId) && isAdmin();
+    }
+
+    // 4. Admin Role Documents (PII-isolated)
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (request.auth.uid == uid || isBootstrappedAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isBootstrappedAdmin()
+        && isValidId(uid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isBootstrappedAdmin() && isValidId(uid);
+    }
+  }
+}

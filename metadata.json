@@ -1,0 +1,6 @@
+{
+  "name": "حمام الحرمين",
+  "description": "تطبيق حمام الحرمين لخدمات الحج والعمرة: مواقيت الصلاة والأذان، القرآن الكريم مع التلاوة، رحلات العمرة والحج، ومتجر المستلزمات.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

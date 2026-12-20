@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Public brand identity, business WhatsApp hotline, and optional announcement banner managed by the admin.",
+      "type": "object",
+      "properties": {
+        "officeName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "officeSubtitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "whatsappNumber": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9+]+$" },
+        "announcement": { "type": "string", "maxLength": 300 },
+        "announcementActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["officeName", "officeSubtitle", "whatsappNumber", "announcement", "announcementActive", "updatedAt"]
+    },
+    "TripPackage": {
+      "title": "TripPackage",
+      "description": "Umrah and Hajj trip package displayed in the Trips section.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "shortTitle": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "hijriDate": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "priceIqd": { "type": "number" },
+        "image": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "accommodation": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "meals": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "duration": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "route": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "departureCity": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "seatsLeft": { "type": "number" },
+        "includes": { "type": "array" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "title",
+        "shortTitle",
+        "hijriDate",
+        "priceIqd",
+        "image",
+        "accommodation",
+        "meals",
+        "duration",
+        "route",
+        "departureCity",
+        "seatsLeft",
+        "includes",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreProduct": {
+      "title": "StoreProduct",
+      "description": "Product listed inside the Hamam Al-Haramain store.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtitle": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "priceIqd": { "type": "number" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "image": { "type": "string", "maxLength": 500 },
+        "backdropImage": { "type": "string", "maxLength": 500 },
+        "illustrationType": { "type": "string", "enum": ["", "dates", "ihram", "bag"] },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "subtitle",
+        "description",
+        "priceIqd",
+        "category",
+        "image",
+        "backdropImage",
+        "illustrationType",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin role grant document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Singleton public app settings document (/appConfig/main)."
+    },
+    "/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/TripPackage" },
+      "description": "Public Umrah and Hajj trip catalog, writable only by verified admins."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/StoreProduct" },
+      "description": "Public store product catalog, writable only by verified admins."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role documents containing emails; strictly restricted from public reads."
+    }
+  }
+}
